@@ -11,12 +11,15 @@ const PACKAGE_CDN = `https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avata
 export const DEFAULT_MODEL_URL = `${PACKAGE_CDN}/viseme-model.bin`;
 
 /**
- * The built-in 3D avatars (Microsoft Rocketbox, MIT), this package version's copies on jsDelivr. Pass one as
- * `avatarUrl`; the female one is the default. Self-host them like the model (`@interviewflowai/talking-avatar/avatars/*`).
+ * The built-in 3D avatars. Pass one as `avatarUrl`; the female one is the default. female and male (Microsoft
+ * Rocketbox, MIT) are this package version's copies on jsDelivr; self-host them like the model
+ * (`@interviewflowai/talking-avatar/avatars/*`). freya is a generated avatar (MIT) served from avatars.talking-avatar.dev,
+ * not from the package.
  */
 export const AVATARS = {
   female: `${PACKAGE_CDN}/avatars/female.glb`,
   male: `${PACKAGE_CDN}/avatars/male.glb`,
+  freya: "https://avatars.talking-avatar.dev/freya.glb",
 };
 
 export interface TalkingAvatarOptions {

@@ -31,7 +31,7 @@ export type Mode = "speaking" | "listening" | "thinking";
 
 // Viseme → morph mapping, tuned on Microsoft Rocketbox avatars.
 // Gains per viseme (aa opens very wide on these models; p/b/m and f/v need a little extra to read as closed).
-const VISEME_GAIN: Record<string, number> = {
+export const VISEME_GAIN: Record<string, number> = {
   aa: 0.52, E: 0.95, I: 0.95, O: 0.72, U: 1, PP: 1.1, FF: 1.1, TH: 0.75, DD: 0.7, kk: 0.7, nn: 0.7,
 };
 // Rounded visemes barely round the lips on these models, so add ARKit rounding per viseme weight: funnel for the
@@ -198,55 +198,13 @@ export class AvatarRenderer {
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  /** Load (or replace) the avatar. Resolves when it is on screen. */
+  /** Load (or replace) the avatar from a .glb URL. Resolves when it is on screen. */
   load(url: string, morphTargets: MorphTargetMap = {}): Promise<void> {
     const id = ++this.loadId;
     return new Promise((resolve, reject) => {
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url, (gltf) => {
-        if (this.disposed || id !== this.loadId) {
-          disposeObject(gltf.scene);
-          resolve();
-          return;
-        }
-        if (this.model) {
-          this.scene.remove(this.model);
-          disposeObject(this.model);
-        }
-        this.model = gltf.scene;
-        this.scene.add(gltf.scene);
-        this.faceMeshes = [];
-        const replaced = new Set<THREE.Material>();
-        const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-        gltf.scene.traverse((child) => {
-          const mesh = child as THREE.Mesh;
-          if (!mesh.isMesh) return;
-          if (mesh.morphTargetDictionary) this.faceMeshes.push(mesh);
-          const refine = (material: THREE.Material) => {
-            const refined = refineMaterial(mesh, material);
-            if (refined !== material) replaced.add(material);
-            return refined;
-          };
-          mesh.material = Array.isArray(mesh.material) ? mesh.material.map(refine) : refine(mesh.material);
-          for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-            if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-            for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
-              if (texture) texture.anisotropy = anisotropy;
-            }
-          }
-        });
-        for (const material of replaced) material.dispose();
-        const has = (name: string) => this.faceMeshes.some((mesh) => mesh.morphTargetDictionary?.[name] !== undefined);
-        this.morphMap = { ...(has("h_expressions.AE_AA_h") ? H_EXPRESSIONS : {}), ...morphTargets };
-        if (!this.targets("viseme_aa").some(has)) {
-          console.warn(`talking-avatar: ${url} has no Oculus viseme morph targets (viseme_aa, viseme_PP, …); the mouth won't move`);
-        }
-        gltf.scene.updateMatrixWorld(true);
-        this.face = faceCenter(gltf.scene, this.faceMeshes, (name) => this.targets(name));
-        this.keyLight.position.copy(this.face).add(new THREE.Vector3(-0.8, 0.5, 1.2));
-        this.keyLight.lookAt(this.face);
-        this.fillLight.position.copy(this.face).add(new THREE.Vector3(0.9, 0.15, 1));
-        this.fillLight.lookAt(this.face);
-        this.frameFace();
+        if (this.disposed || id !== this.loadId) disposeObject(gltf.scene);
+        else this.show(gltf.scene, url, morphTargets);
         resolve();
       }, undefined, (error) => {
         const reason = error instanceof Error ? error.message : String(error);
@@ -255,6 +213,50 @@ export class AvatarRenderer {
           + "error, the avatar's server must send Access-Control-Allow-Origin for this page's origin."));
       });
     });
+  }
+
+  private show(root: THREE.Object3D, label: string, morphTargets: MorphTargetMap): void {
+    if (this.model) {
+      this.scene.remove(this.model);
+      disposeObject(this.model);
+    }
+    this.model = root;
+    this.scene.add(root);
+    this.faceMeshes = [];
+    const replaced = new Set<THREE.Material>();
+    const anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    root.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      if (mesh.morphTargetDictionary) this.faceMeshes.push(mesh);
+      const refine = (material: THREE.Material) => {
+        const refined = refineMaterial(mesh, material);
+        if (refined !== material) replaced.add(material);
+        return refined;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(refine) : refine(mesh.material);
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        // Unlit (KHR_materials_unlit) colours are final, often a painted picture: tone mapping would dull them.
+        if (material instanceof THREE.MeshBasicMaterial) material.toneMapped = false;
+        if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+        for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
+          if (texture) texture.anisotropy = anisotropy;
+        }
+      }
+    });
+    for (const material of replaced) material.dispose();
+    const has = (name: string) => this.faceMeshes.some((mesh) => mesh.morphTargetDictionary?.[name] !== undefined);
+    this.morphMap = { ...(has("h_expressions.AE_AA_h") ? H_EXPRESSIONS : {}), ...morphTargets };
+    if (!this.targets("viseme_aa").some(has)) {
+      console.warn(`talking-avatar: ${label} has no Oculus viseme morph targets (viseme_aa, viseme_PP, …); the mouth won't move`);
+    }
+    root.updateMatrixWorld(true);
+    this.face = faceCenter(root, this.faceMeshes, (name) => this.targets(name));
+    this.keyLight.position.copy(this.face).add(new THREE.Vector3(-0.8, 0.5, 1.2));
+    this.keyLight.lookAt(this.face);
+    this.fillLight.position.copy(this.face).add(new THREE.Vector3(0.9, 0.15, 1));
+    this.fillLight.lookAt(this.face);
+    this.frameFace();
   }
 
   dispose(): void {
