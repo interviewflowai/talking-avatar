@@ -11,7 +11,21 @@
 
 **Free, open-source talking avatars for the browser.** Give your voice agent a face: real-time lip sync for 3D
 avatars from any audio, running entirely on your user's device. Two ready-made avatars, a woman and a man, are built
-in, so it works the moment you install it. MIT licensed: the code, the trained model and the avatars.
+in, so it works the moment you install it. MIT licensed: the code, the trained model and the avatars. Eight more
+[generated avatars](#generated-avatars), also MIT licensed, are free to load from our CDN.
+
+<p align="center">
+  <img src="https://avatars.talking-avatar.dev/img/freya.png" alt="Freya" title="Freya" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/maya.png" alt="Maya" title="Maya" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/arjun.png" alt="Arjun" title="Arjun" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/zuri.png" alt="Zuri" title="Zuri" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/kenji.png" alt="Kenji" title="Kenji" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/sofia.png" alt="Sofia" title="Sofia" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/eleanor.png" alt="Eleanor" title="Eleanor" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/omar.png" alt="Omar" title="Omar" width="96" />
+</p>
+<p align="center"><sub>The <a href="#generated-avatars">generated avatars</a>, left to right: Freya, Maya, Arjun, Zuri, Kenji, Sofia,
+Eleanor and Omar. All eight talk.</sub></p>
 
 **[Website](https://talking-avatar.dev) · [Live demo](https://talking-avatar.dev/demo/3d-avatar) ·
 [Docs](https://docs.talking-avatar.dev/open-source/overview)**
@@ -59,6 +73,7 @@ Everything in this repository is free for any use, commercial included, under th
   that runs them, checked frame by frame against the PyTorch reference in the tests.
 - **Two 3D avatars,** female and male, from Microsoft's [Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
   library (MIT). See [Credits](#credits).
+- **Eight generated avatars,** served from `avatars.talking-avatar.dev`. See [Generated avatars](#generated-avatars).
 
 It's built to be owned, not rented:
 
@@ -240,6 +255,7 @@ call.on("track-started", ({ track, participant }) => {
 import { AVATARS } from "@interviewflowai/talking-avatar";
 
 await avatar.setAvatar(AVATARS.male);                        // the built-in male avatar
+await avatar.setAvatar(AVATARS.maya);                        // a generated avatar, by name
 await avatar.setAvatar("https://example.com/my-avatar.glb"); // or your own
 ```
 
@@ -280,7 +296,7 @@ click (or after one). Otherwise the audio, and with it the lip sync, stays silen
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `container` | `HTMLElement` | required | Element the avatar fills. It needs a size; the canvas follows it. |
-| `avatarUrl` | `string` | `AVATARS.female` | A built-in avatar (`AVATARS.female`, `AVATARS.male`) or your own `.glb`. See [Avatars](#avatars). |
+| `avatarUrl` | `string` | `AVATARS.female` | A built-in avatar (`AVATARS.female`, `AVATARS.male`, or a generated one such as `AVATARS.maya`) or your own `.glb`. See [Avatars](#avatars). |
 | `morphTargets` | `Record<string, string \| string[]>` | — | Your avatar's morph names, if they aren't the standard ones. See [Other morph names](#other-morph-names). |
 | `modelUrl` | `string` | `DEFAULT_MODEL_URL` | Where to load `viseme-model.bin` from. See [Self-hosting](#self-hosting-the-model-and-avatars). |
 | `streamDelayMs` | `number` | `150` | Delay before an attached stream plays. Lower = less latency, rougher lip sync. |
@@ -301,7 +317,10 @@ click (or after one). Otherwise the audio, and with it the lip sync, stays silen
 
 ### `AVATARS`
 
-`{ female: string, male: string }`: this package version's copies of the built-in avatars on jsDelivr.
+`{ female, male, freya, maya, arjun, zuri, kenji, sofia, eleanor, omar }`, each a `string`: the built-in avatars'
+addresses. `female` and `male` are this package version's copies on jsDelivr; the other eight are the
+[generated avatars](#generated-avatars), served from `avatars.talking-avatar.dev` and not pinned to the package
+version.
 
 ### `DEFAULT_MODEL_URL`
 
@@ -342,6 +361,40 @@ new TalkingAvatar({ container, avatarUrl: AVATARS.male });  // male
 They're converted to `.glb` (meshopt-compressed, under 1 MB each) with their Oculus visemes and ARKit blend shapes
 kept, and they're what the mouth mapping and materials are tuned on. They're MIT licensed by Microsoft; see
 [Credits](#credits).
+
+<a id="generated-avatars"></a>
+
+### Generated avatars
+
+Eight stylised characters (pictured at the top of this README), each generated from one picture with Microsoft
+[TRELLIS.2](https://github.com/microsoft/TRELLIS.2), load from `https://avatars.talking-avatar.dev/<name>.glb`.
+They're not in this repository or the npm package, and they're MIT licensed like the rest: free for any use,
+commercial included.
+
+All eight talk: their mouths, blinks and brows move. Their mouth shapes and teeth are
+made in code, so they're simpler than the built-in avatars' artist-made ones. Pick one by name from `AVATARS`,
+just like the female and male ones (2.5 to 3.7 MB each):
+
+```js
+import { AVATARS, TalkingAvatar } from "@interviewflowai/talking-avatar";
+
+new TalkingAvatar({ container, avatarUrl: AVATARS.freya });
+new TalkingAvatar({ container, avatarUrl: AVATARS.maya });
+```
+
+| Avatar | Key | Address |
+|---|---|---|
+| Freya | `AVATARS.freya` | `https://avatars.talking-avatar.dev/freya.glb` |
+| Maya | `AVATARS.maya` | `https://avatars.talking-avatar.dev/maya.glb` |
+| Arjun | `AVATARS.arjun` | `https://avatars.talking-avatar.dev/arjun.glb` |
+| Zuri | `AVATARS.zuri` | `https://avatars.talking-avatar.dev/zuri.glb` |
+| Kenji | `AVATARS.kenji` | `https://avatars.talking-avatar.dev/kenji.glb` |
+| Sofia | `AVATARS.sofia` | `https://avatars.talking-avatar.dev/sofia.glb` |
+| Eleanor | `AVATARS.eleanor` | `https://avatars.talking-avatar.dev/eleanor.glb` |
+| Omar | `AVATARS.omar` | `https://avatars.talking-avatar.dev/omar.glb` |
+
+They match their pictures from the front and are rougher seen from the side. They're unlit, so they look the same
+whatever the lighting. Their teeth are simple shapes, and they have no tongues.
 
 <a id="avatar-requirements"></a>
 
@@ -482,8 +535,8 @@ voice. They're a paid service, $0.02 per minute, with their own SDK,
 
 ## FAQ
 
-**Is it really free?** Yes. The SDK, the model and the built-in avatars are MIT licensed: free for any use,
-commercial included, with no account, usage limit or watermark.
+**Is it really free?** Yes. The SDK, the model and the avatars, the [generated ones](#generated-avatars) included,
+are MIT licensed: free for any use, commercial included, with no account, usage limit or watermark.
 
 **Do I need my own 3D avatar?** No. A female and a male avatar are built in, and the female one loads by default.
 Bring your own `.glb` whenever you like.
@@ -542,6 +595,9 @@ browser fixes, docs. See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed 
   you to Microsoft Research and the Rocketbox team for releasing them. If you use them in research, please cite
   Gonzalez-Franco et al., "The Rocketbox Library and the Utility of Freely Available Rigged Avatars", *Frontiers in
   Virtual Reality*, 2020.
+- **Generated avatars:** made with Microsoft [TRELLIS.2](https://github.com/microsoft/TRELLIS.2), whose GLB export
+  uses NVIDIA [nvdiffrast](https://github.com/NVlabs/nvdiffrast) and [nvdiffrec](https://github.com/NVlabs/nvdiffrec);
+  compressed with [meshoptimizer](https://github.com/zeux/meshoptimizer).
 - **Training data:** [LibriTTS-R](https://www.openslr.org/141/) (Koizumi et al., Interspeech 2023, CC BY 4.0).
 - **Alignment:** [Montreal Forced Aligner](https://montreal-forced-aligner.readthedocs.io/) (McAuliffe et al.,
   Interspeech 2017).
@@ -558,7 +614,8 @@ Talking Avatar is supported by [AWS Activate](https://aws.amazon.com/startups/),
 ## License
 
 The SDK and the lip-sync model are [MIT](LICENSE) licensed, Copyright (c) 2026 InterviewFlowAI: free for any use,
-commercial included. The built-in avatars are MIT licensed, Copyright (c) 2020 Microsoft
-([`avatars/LICENSE`](avatars/LICENSE)).
+commercial included. The female and male avatars are MIT licensed, Copyright (c) 2020 Microsoft
+([`avatars/LICENSE`](avatars/LICENSE)). The generated avatars served from `avatars.talking-avatar.dev` are MIT
+licensed, Copyright (c) 2026 InterviewFlowAI.
 
 Built and maintained by [InterviewFlowAI](https://interviewflowai.com).
