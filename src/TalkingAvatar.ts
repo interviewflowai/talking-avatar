@@ -10,16 +10,26 @@ const PACKAGE_CDN = `https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avata
 /** This package version's copy of the lip-sync model on jsDelivr. Self-host it (see `modelUrl`) in production. */
 export const DEFAULT_MODEL_URL = `${PACKAGE_CDN}/viseme-model.bin`;
 
+/** Where the generated avatars are served from. They are not in the package (so not under PACKAGE_CDN). */
+const GENERATED_CDN = "https://avatars.talking-avatar.dev";
+
 /**
  * The built-in 3D avatars. Pass one as `avatarUrl`; the female one is the default. female and male (Microsoft
  * Rocketbox, MIT) are this package version's copies on jsDelivr; self-host them like the model
- * (`@interviewflowai/talking-avatar/avatars/*`). freya is a generated avatar (MIT) served from avatars.talking-avatar.dev,
- * not from the package.
+ * (`@interviewflowai/talking-avatar/avatars/*`). The other eight are generated avatars (MIT), served from
+ * avatars.talking-avatar.dev: not from the package, and not pinned to its version.
  */
 export const AVATARS = {
   female: `${PACKAGE_CDN}/avatars/female.glb`,
   male: `${PACKAGE_CDN}/avatars/male.glb`,
-  freya: "https://avatars.talking-avatar.dev/freya.glb",
+  freya: `${GENERATED_CDN}/freya.glb`,
+  maya: `${GENERATED_CDN}/maya.glb`,
+  arjun: `${GENERATED_CDN}/arjun.glb`,
+  zuri: `${GENERATED_CDN}/zuri.glb`,
+  kenji: `${GENERATED_CDN}/kenji.glb`,
+  sofia: `${GENERATED_CDN}/sofia.glb`,
+  eleanor: `${GENERATED_CDN}/eleanor.glb`,
+  omar: `${GENERATED_CDN}/omar.glb`,
 };
 
 export interface TalkingAvatarOptions {

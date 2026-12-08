@@ -255,6 +255,7 @@ call.on("track-started", ({ track, participant }) => {
 import { AVATARS } from "@interviewflowai/talking-avatar";
 
 await avatar.setAvatar(AVATARS.male);                        // the built-in male avatar
+await avatar.setAvatar(AVATARS.maya);                        // a generated avatar, by name
 await avatar.setAvatar("https://example.com/my-avatar.glb"); // or your own
 ```
 
@@ -295,7 +296,7 @@ click (or after one). Otherwise the audio, and with it the lip sync, stays silen
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `container` | `HTMLElement` | required | Element the avatar fills. It needs a size; the canvas follows it. |
-| `avatarUrl` | `string` | `AVATARS.female` | A built-in avatar (`AVATARS.female`, `AVATARS.male`, `AVATARS.freya`) or your own `.glb`. See [Avatars](#avatars). |
+| `avatarUrl` | `string` | `AVATARS.female` | A built-in avatar (`AVATARS.female`, `AVATARS.male`, or a generated one such as `AVATARS.maya`) or your own `.glb`. See [Avatars](#avatars). |
 | `morphTargets` | `Record<string, string \| string[]>` | — | Your avatar's morph names, if they aren't the standard ones. See [Other morph names](#other-morph-names). |
 | `modelUrl` | `string` | `DEFAULT_MODEL_URL` | Where to load `viseme-model.bin` from. See [Self-hosting](#self-hosting-the-model-and-avatars). |
 | `streamDelayMs` | `number` | `150` | Delay before an attached stream plays. Lower = less latency, rougher lip sync. |
@@ -316,9 +317,10 @@ click (or after one). Otherwise the audio, and with it the lip sync, stays silen
 
 ### `AVATARS`
 
-`{ female: string, male: string, freya: string }`: the built-in avatars. `female` and `male` are this package
-version's copies on jsDelivr; `freya` is a [generated avatar](#generated-avatars), served from
-`avatars.talking-avatar.dev` and not pinned to the package version.
+`{ female, male, freya, maya, arjun, zuri, kenji, sofia, eleanor, omar }`, each a `string`: the built-in avatars'
+addresses. `female` and `male` are this package version's copies on jsDelivr; the other eight are the
+[generated avatars](#generated-avatars), served from `avatars.talking-avatar.dev` and not pinned to the package
+version.
 
 ### `DEFAULT_MODEL_URL`
 
@@ -370,27 +372,29 @@ They're not in this repository or the npm package, and they're MIT licensed like
 commercial included.
 
 All eight talk: their mouths, blinks and brows move. Their mouth shapes and teeth are
-made in code, so they're simpler than the built-in avatars' artist-made ones. Each is at its lower-case name
-(2.5 to 3.7 MB); Freya's address is also `AVATARS.freya`.
+made in code, so they're simpler than the built-in avatars' artist-made ones. Pick one by name from `AVATARS`,
+just like the female and male ones (2.5 to 3.7 MB each):
 
 ```js
+import { AVATARS, TalkingAvatar } from "@interviewflowai/talking-avatar";
+
 new TalkingAvatar({ container, avatarUrl: AVATARS.freya });
-new TalkingAvatar({ container, avatarUrl: "https://avatars.talking-avatar.dev/maya.glb" });
+new TalkingAvatar({ container, avatarUrl: AVATARS.maya });
 ```
 
-| Avatar | Address |
-|---|---|
-| Freya | `https://avatars.talking-avatar.dev/freya.glb` (`AVATARS.freya`) |
-| Maya | `https://avatars.talking-avatar.dev/maya.glb` |
-| Arjun | `https://avatars.talking-avatar.dev/arjun.glb` |
-| Zuri | `https://avatars.talking-avatar.dev/zuri.glb` |
-| Kenji | `https://avatars.talking-avatar.dev/kenji.glb` |
-| Sofia | `https://avatars.talking-avatar.dev/sofia.glb` |
-| Eleanor | `https://avatars.talking-avatar.dev/eleanor.glb` |
-| Omar | `https://avatars.talking-avatar.dev/omar.glb` |
+| Avatar | Key | Address |
+|---|---|---|
+| Freya | `AVATARS.freya` | `https://avatars.talking-avatar.dev/freya.glb` |
+| Maya | `AVATARS.maya` | `https://avatars.talking-avatar.dev/maya.glb` |
+| Arjun | `AVATARS.arjun` | `https://avatars.talking-avatar.dev/arjun.glb` |
+| Zuri | `AVATARS.zuri` | `https://avatars.talking-avatar.dev/zuri.glb` |
+| Kenji | `AVATARS.kenji` | `https://avatars.talking-avatar.dev/kenji.glb` |
+| Sofia | `AVATARS.sofia` | `https://avatars.talking-avatar.dev/sofia.glb` |
+| Eleanor | `AVATARS.eleanor` | `https://avatars.talking-avatar.dev/eleanor.glb` |
+| Omar | `AVATARS.omar` | `https://avatars.talking-avatar.dev/omar.glb` |
 
 They match their pictures from the front and are rougher seen from the side. They're unlit, so they look the same
-whatever the lighting. Their teeth are simple bands, and they have no tongues.
+whatever the lighting. Their teeth are simple shapes, and they have no tongues.
 
 <a id="avatar-requirements"></a>
 

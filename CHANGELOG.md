@@ -10,13 +10,16 @@ All notable changes to this project are documented here. The format follows
 
 - Generated avatars, served from `https://avatars.talking-avatar.dev/<name>.glb`, not from the package. MIT
   licensed, like the rest.
-  - Eight stylised characters made with TRELLIS.2, each with mouth, blink and brow shapes and teeth: Freya
-    (`AVATARS.freya`), Maya, Arjun, Zuri, Kenji, Sofia, Eleanor and Omar.
+  - Eight stylised characters made with TRELLIS.2, each with mouth, blink and brow shapes and teeth, picked by
+    name like the built-in ones: `AVATARS.freya`, `.maya`, `.arjun`, `.zuri`, `.kenji`, `.sofia`, `.eleanor` and
+    `.omar`.
 
 ### Changed
 
 - Unlit materials (`KHR_materials_unlit`) are no longer tone-mapped, so their colours show as authored. Lit
   materials, such as the Rocketbox avatars', are unchanged.
+- Unlit materials' textures are filtered anisotropically, as lit materials' already were, so they stay sharp on
+  surfaces seen at a glancing angle.
 
 ## [0.3.0] - 2026-11-02
 

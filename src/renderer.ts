@@ -238,10 +238,11 @@ export class AvatarRenderer {
       for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
         // Unlit (KHR_materials_unlit) colours are final, often a painted picture: tone mapping would dull them.
         if (material instanceof THREE.MeshBasicMaterial) material.toneMapped = false;
-        if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-        for (const texture of [material.map, material.normalMap, material.roughnessMap]) {
-          if (texture) texture.anisotropy = anisotropy;
-        }
+        // Sharp at a glancing angle, unlit avatars' textures too: without it a surface turning away (under a chin)
+        // reads the texture's small copies, and with them whatever lies beside it in the atlas, as a dark dotted line.
+        const textures = material instanceof THREE.MeshStandardMaterial ? [material.map, material.normalMap, material.roughnessMap]
+          : material instanceof THREE.MeshBasicMaterial ? [material.map] : [];
+        for (const texture of textures) if (texture) texture.anisotropy = anisotropy;
       }
     });
     for (const material of replaced) material.dispose();
