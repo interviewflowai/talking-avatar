@@ -1,6 +1,6 @@
 {
   "name": "@interviewflowai/talking-avatar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Free, open-source (MIT) talking avatars for the browser: real-time lip sync for 3D avatars from any audio (TTS, voice agents, microphone), with built-in male and female avatars. No server, no API key.",
   "license": "MIT",
   "author": "InterviewFlowAI",
