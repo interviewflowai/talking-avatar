@@ -11,7 +11,7 @@
 
 **Free, open-source talking avatars for the browser.** Give your voice agent a face: real-time lip sync for 3D
 avatars from any audio, running entirely on your user's device. Two ready-made avatars, a woman and a man, are built
-in, so it works the moment you install it. MIT licensed: the code, the trained model and the avatars. Eight more
+in, so it works the moment you install it. MIT licensed: the code, the trained model and the avatars. Fourteen more
 [generated avatars](#generated-avatars), also MIT licensed, are free to load from our CDN.
 
 <p align="center">
@@ -25,7 +25,17 @@ in, so it works the moment you install it. MIT licensed: the code, the trained m
   <img src="https://avatars.talking-avatar.dev/img/omar.png" alt="Omar" title="Omar" width="96" />
 </p>
 <p align="center"><sub>The <a href="#generated-avatars">generated avatars</a>, left to right: Freya, Maya, Arjun, Zuri, Kenji, Sofia,
-Eleanor and Omar. All eight talk.</sub></p>
+Eleanor and Omar.</sub></p>
+
+<p align="center">
+  <img src="https://avatars.talking-avatar.dev/img/tiger.png" alt="Tiger" title="Tiger" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/panda.png" alt="Panda" title="Panda" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/fox.png" alt="Fox" title="Fox" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/koala.png" alt="Koala" title="Koala" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/puppy.png" alt="Puppy" title="Puppy" width="96" />
+  <img src="https://avatars.talking-avatar.dev/img/kitten.png" alt="Kitten" title="Kitten" width="96" />
+</p>
+<p align="center"><sub><a href="#animal-avatars">Animal avatars</a> from left to right — Tiger, Panda, Fox, Koala, Puppy and Kitten.</sub></p>
 
 **[Website](https://talking-avatar.dev) · [Live demo](https://talking-avatar.dev/demo/3d-avatar) ·
 [Docs](https://docs.talking-avatar.dev/open-source/overview)**
@@ -73,7 +83,7 @@ Everything in this repository is free for any use, commercial included, under th
   that runs them, checked frame by frame against the PyTorch reference in the tests.
 - **Two 3D avatars,** female and male, from Microsoft's [Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
   library (MIT). See [Credits](#credits).
-- **Eight generated avatars,** served from `avatars.talking-avatar.dev`. See [Generated avatars](#generated-avatars).
+- **Eight human and six animal avatars,** served from `avatars.talking-avatar.dev`. See [Generated avatars](#generated-avatars).
 
 It's built to be owned, not rented:
 
@@ -317,8 +327,8 @@ click (or after one). Otherwise the audio, and with it the lip sync, stays silen
 
 ### `AVATARS`
 
-`{ female, male, freya, maya, arjun, zuri, kenji, sofia, eleanor, omar }`, each a `string`: the built-in avatars'
-addresses. `female` and `male` are this package version's copies on jsDelivr; the other eight are the
+`{ female, male, freya, maya, arjun, zuri, kenji, sofia, eleanor, omar, tiger, panda, fox, koala, puppy, kitten }`, each a `string`: the built-in avatars'
+addresses. `female` and `male` are this package version's copies on jsDelivr; the others are the
 [generated avatars](#generated-avatars), served from `avatars.talking-avatar.dev` and not pinned to the package
 version.
 
@@ -396,6 +406,26 @@ new TalkingAvatar({ container, avatarUrl: AVATARS.maya });
 They match their pictures from the front and are rougher seen from the side. They're unlit, so they look the same
 whatever the lighting. Their teeth are simple shapes, and they have no tongues.
 
+### Animal avatars
+
+These six MIT-licensed animals load from the same CDN (3.4–5.7 MB each). They blink, glance around and
+occasionally lift a paw while speaking. The camera shows the whole seated animal.
+
+```js
+const avatar = new TalkingAvatar({ container, avatarUrl: AVATARS.tiger });
+await avatar.ready;
+await avatar.setAvatar(AVATARS.panda);
+```
+
+| Animal | Key | Address |
+| --- | --- | --- |
+| Tiger | `AVATARS.tiger` | `https://avatars.talking-avatar.dev/tiger.glb` |
+| Panda | `AVATARS.panda` | `https://avatars.talking-avatar.dev/panda.glb` |
+| Fox | `AVATARS.fox` | `https://avatars.talking-avatar.dev/fox.glb` |
+| Koala | `AVATARS.koala` | `https://avatars.talking-avatar.dev/koala.glb` |
+| Puppy | `AVATARS.puppy` | `https://avatars.talking-avatar.dev/puppy.glb` |
+| Kitten | `AVATARS.kitten` | `https://avatars.talking-avatar.dev/kitten.glb` |
+
 <a id="avatar-requirements"></a>
 
 ### Your own avatars
@@ -409,7 +439,7 @@ whatever the lighting. Their teeth are simple shapes, and they have no tongues.
   and `mouthPressRight` give rounder and firmer lips.
 - **Hosting:** the avatar's server must allow cross-origin requests (CORS) from your site.
 
-The mouth, blinks and brows are animated; nothing else moves. The camera frames the face in close-up (head and
+For standard human avatars, the mouth, blinks and brows are animated. The camera frames the face in close-up (head and
 neck, no arms or hands) with soft portrait lighting. The canvas is transparent, so style the container's background
 as you like. The mouth mapping and the skin and eye materials are tuned for Microsoft Rocketbox avatars; other
 avatars work, but may want different settings.
