@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-15
+
+### Added
+
+- Six seated animals with lip sync, gaze shifts and paw gestures, served from
+  `https://avatars.talking-avatar.dev/<name>.glb` like the generated characters. Use `AVATARS.tiger`, `.panda`,
+  `.fox`, `.koala`, `.puppy` or `.kitten`.
+
+## [0.3.1] - 2026-12-09
+
 ### Added
 
 - Generated avatars, served from `https://avatars.talking-avatar.dev/<name>.glb`, not from the package. MIT

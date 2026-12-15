@@ -16,7 +16,7 @@ const GENERATED_CDN = "https://avatars.talking-avatar.dev";
 /**
  * The built-in 3D avatars. Pass one as `avatarUrl`; the female one is the default. female and male (Microsoft
  * Rocketbox, MIT) are this package version's copies on jsDelivr; self-host them like the model
- * (`@interviewflowai/talking-avatar/avatars/*`). The other eight are generated avatars (MIT), served from
+ * (`@interviewflowai/talking-avatar/avatars/*`). The others are generated avatars (MIT), served from
  * avatars.talking-avatar.dev: not from the package, and not pinned to its version.
  */
 export const AVATARS = {
@@ -30,6 +30,12 @@ export const AVATARS = {
   sofia: `${GENERATED_CDN}/sofia.glb`,
   eleanor: `${GENERATED_CDN}/eleanor.glb`,
   omar: `${GENERATED_CDN}/omar.glb`,
+  tiger: `${GENERATED_CDN}/tiger.glb`,
+  panda: `${GENERATED_CDN}/panda.glb`,
+  fox: `${GENERATED_CDN}/fox.glb`,
+  koala: `${GENERATED_CDN}/koala.glb`,
+  puppy: `${GENERATED_CDN}/puppy.glb`,
+  kitten: `${GENERATED_CDN}/kitten.glb`,
 };
 
 export interface TalkingAvatarOptions {

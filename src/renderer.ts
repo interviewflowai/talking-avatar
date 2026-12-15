@@ -154,7 +154,40 @@ function disposeObject(root: THREE.Object3D): void {
   for (const resource of resources) resource.dispose();
 }
 
+// Only the seated animals have both pairs of pivots. Their local coordinates are millimetres.
+function animalMotion(root: THREE.Object3D) {
+  const left = root.getObjectByName("LeftIris"), right = root.getObjectByName("RightIris");
+  const paw = root.getObjectByName("LeftPaw"), other = root.getObjectByName("RightPaw");
+  if (!left || !right || !paw || !other) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let glance = rand(1, 3), start = -1, x = 0, y = 0, gesture = -Infinity, side = 1;
+  return (t: number, dtMs: number, blink: number, speaking: boolean) => {
+    if (t >= glance) {
+      x = (Math.random() < 0.5 ? -1 : 1) * rand(3, 5);
+      y = rand(-2.5, 2.5);
+      glance = t + rand(2.5, 5);
+      start = t;
+    }
+    const age = t - start;
+    const gaze = reduced.matches ? 0 : (1 - blink) * THREE.MathUtils.smoothstep(Math.min(age, 0.88 - age), 0, 0.16);
+    left.position.set(x * gaze, y * gaze, 0);
+    right.position.copy(left.position);
+    if (speaking && t >= gesture + 3.4) {
+      gesture = t;
+      side *= -1;
+    }
+    const phase = THREE.MathUtils.clamp((t - gesture) / 1.25, 0, 1);
+    const lift = speaking && !reduced.matches ? 1.16 * Math.sin(Math.PI * phase) ** 2 : 0;
+    const ease = 1 - Math.exp(-dtMs / 110);
+    paw.rotation.z += ((side === 1 ? lift : 0) - paw.rotation.z) * ease;
+    other.rotation.z += ((side === -1 ? -lift : 0) - other.rotation.z) * ease;
+    paw.rotation.x = -0.53 * paw.rotation.z;
+    other.rotation.x = 0.53 * other.rotation.z;
+  };
+}
+
 export class AvatarRenderer {
+  private animal?: ReturnType<typeof animalMotion>;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(22, 1, 0.1, 10);
@@ -221,6 +254,7 @@ export class AvatarRenderer {
       disposeObject(this.model);
     }
     this.model = root;
+    this.animal = animalMotion(root);
     this.scene.add(root);
     this.faceMeshes = [];
     const replaced = new Set<THREE.Material>();
@@ -298,7 +332,7 @@ export class AvatarRenderer {
         }
       }
     };
-    for (const viseme of VISEMES) slew(`viseme_${viseme}`, (weights[viseme] ?? 0) * (VISEME_GAIN[viseme] ?? 1));
+    for (const viseme of VISEMES) slew(`viseme_${viseme}`, (weights[viseme] ?? 0) * (this.animal ? 1.25 : VISEME_GAIN[viseme] ?? 1));
     for (const [name, gains] of Object.entries(ROUNDING)) {
       slew(name, Math.min(1, Object.entries(gains).reduce((sum, [viseme, gain]) => sum + gain * (weights[viseme] ?? 0), 0)));
     }
@@ -317,6 +351,7 @@ export class AvatarRenderer {
     const blink = progress >= 1 ? 0 : progress < 0.35 ? progress / 0.35 : 1 - (progress - 0.35) / 0.65;
     this.setMorph("eyeBlinkLeft", blink, 1);
     this.setMorph("eyeBlinkRight", blink, 1);
+    this.animal?.(t, dtMs, blink, mode === "speaking");
     this.brow += (BROW[mode] - this.brow) * (1 - Math.exp(-dtMs / BROW_EASE_MS));
     this.setMorph("browInnerUp", this.brow, 1 - Math.exp(-dtMs / BROW_SMOOTHING_MS));
   }
@@ -335,8 +370,19 @@ export class AvatarRenderer {
   private frameFace(): void {
     if (!this.face) return;
     const { camera, face } = this;
-    const height = Math.max(FRAME_HEIGHT_M, MIN_FRAME_WIDTH_M / camera.aspect);
-    const distance = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const span = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const height = this.animal
+      ? Math.max(0.47, 0.36 / camera.aspect)
+      : Math.max(FRAME_HEIGHT_M, MIN_FRAME_WIDTH_M / camera.aspect);
+    const distance = height / span + (this.animal ? 0.1 : 0);
+    // Narrow containers can push the camera beyond its default far plane.
+    camera.far = Math.max(10, distance + 1);
+    camera.updateProjectionMatrix();
+    if (this.animal) {
+      camera.position.set(0, -0.071, distance);
+      camera.lookAt(0, -0.071, 0);
+      return;
+    }
     camera.position.set(face.x, face.y + 0.03, face.z + distance); // lens at eye level
     camera.lookAt(face.x, face.y - (0.5 - FACE_Y_IN_FRAME) * height, face.z);
   }
@@ -346,7 +392,6 @@ export class AvatarRenderer {
     if (!width || !height) return;
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
     this.frameFace();
   }
 }
