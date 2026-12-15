@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-15
+
+### Added
+
+- Six seated animals with lip sync, gaze shifts and paw gestures, served from
+  `https://avatars.talking-avatar.dev/<name>.glb` like the generated characters. Use `AVATARS.tiger`, `.panda`,
+  `.fox`, `.koala`, `.puppy` or `.kitten`.
+
+## [0.3.1] - 2026-12-09
+
 ### Added
 
 - Generated avatars, served from `https://avatars.talking-avatar.dev/<name>.glb`, not from the package. MIT
@@ -13,8 +23,6 @@ All notable changes to this project are documented here. The format follows
   - Eight stylised characters made with TRELLIS.2, each with mouth, blink and brow shapes and teeth, picked by
     name like the built-in ones: `AVATARS.freya`, `.maya`, `.arjun`, `.zuri`, `.kenji`, `.sofia`, `.eleanor` and
     `.omar`.
-  - Six seated animals with lip sync, gaze shifts and paw gestures. Use `AVATARS.tiger`, `.panda`, `.fox`,
-    `.koala`, `.puppy` or `.kitten`.
 
 ### Changed
 
